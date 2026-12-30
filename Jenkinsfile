@@ -1,5 +1,6 @@
 pipeline {
     agent any
+    options { disableConcurrentBuilds() }
     stages {
         stage('安裝套件') {
             steps {
