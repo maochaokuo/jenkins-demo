@@ -12,7 +12,11 @@ pipeline {
             steps { sh '.venv/bin/python -m pytest -v' }
         }
         stage('部署') {
-            steps { echo '第 3 堂再做' }
+            steps {
+                withCredentials([sshUserPrivateKey(credentialsId: 'deploy-ssh-key', keyFileVariable: 'KEY', usernameVariable: 'SSH_USER')]) {
+                    sh 'ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$SSH_USER@localhost" "bash -s -- $GIT_COMMIT" < deploy.sh'
+                }
+            }
         }
     }
 }
